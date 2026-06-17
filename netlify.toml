@@ -3,6 +3,9 @@
   publish = "./dist/"
   command = "npm run build"
 
+[build.environment]
+  SCROLL_MSG = "sample-scroll.txt"
+
 [template.environment]
   NAME = "enter Name of the receiver"
   PIC = "enter web url of the receiver's image"
