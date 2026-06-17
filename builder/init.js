@@ -16,6 +16,8 @@ if (!process.env.PIC) throw new Error("Please specify PIC in environment.");
 const picPath = process.env.PIC;
 const msgPath = process.env.SCROLL_MSG;
 
+const isUrl = (s) => s.startsWith("http://") || s.startsWith("https://");
+
 //Local initialization
 const setLocalData = async () => {
   try {
@@ -43,15 +45,22 @@ const setRemoteData = async () => {
     const pic = res.data;
     let markup = "";
     if (msgPath) {
-      const article = msgPath.split("/").pop();
-      res = await axios.get(
-        `https://api.telegra.ph/getPage/${article}?return_content=true`
-      );
-      const { content } = res.data.result;
-      markup = content.reduce(
-        (string, node) => string + generateMarkupRemote(node),
-        ""
-      );
+      if (isUrl(msgPath)) {
+        const article = msgPath.split("/").pop();
+        res = await axios.get(
+          `https://api.telegra.ph/getPage/${article}?return_content=true`
+        );
+        const { content } = res.data.result;
+        markup = content.reduce(
+          (string, node) => string + generateMarkupRemote(node),
+          ""
+        );
+      } else {
+        const text = fs.readFileSync(path.join(__dirname, "../local/", msgPath), {
+          encoding: "utf-8",
+        });
+        markup = generateMarkupLocal(text);
+      }
     }
     await setPic(pic);
     genIndex(markup);
